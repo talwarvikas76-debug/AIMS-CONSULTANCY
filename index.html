@@ -1264,5 +1264,223 @@
     </a>
 
     <script src="script.js"></script>
+    <!-- ================= AIMS VIRTUAL AGENT WIDGET ================= -->
+<style>
+  #aims-chat-btn {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: #0f2b48;
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    padding: 14px 22px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(15, 43, 72, 0.35);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    z-index: 9999;
+    transition: transform 0.2s ease, background 0.2s ease;
+  }
+  #aims-chat-btn:hover {
+    transform: translateY(-2px);
+    background: #1a446e;
+  }
+  #aims-chat-window {
+    position: fixed;
+    bottom: 85px;
+    right: 24px;
+    width: 360px;
+    max-width: calc(100vw - 32px);
+    height: 520px;
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.2);
+    display: none;
+    flex-direction: column;
+    z-index: 9999;
+    overflow: hidden;
+    font-family: inherit;
+    border: 1px solid #e2e8f0;
+  }
+  .aims-chat-header {
+    background: #0f2b48;
+    color: #ffffff;
+    padding: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .aims-chat-header h4 { margin: 0; font-size: 16px; }
+  .aims-chat-header p { margin: 2px 0 0; font-size: 12px; opacity: 0.8; }
+  .aims-chat-close { background: none; border: none; color: #fff; font-size: 20px; cursor: pointer; }
+  
+  .aims-chat-messages {
+    flex: 1;
+    padding: 16px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: #f8fafc;
+  }
+  .aims-msg {
+    max-width: 82%;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    line-height: 1.4;
+  }
+  .aims-msg.bot {
+    background: #ffffff;
+    color: #1e293b;
+    border: 1px solid #e2e8f0;
+    align-self: flex-start;
+  }
+  .aims-msg.user {
+    background: #0f2b48;
+    color: #ffffff;
+    align-self: flex-end;
+  }
+  .aims-quick-replies {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 4px;
+  }
+  .aims-chip {
+    background: #e2e8f0;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    cursor: pointer;
+    color: #0f2b48;
+    font-weight: 500;
+  }
+  .aims-chip:hover { background: #cbd5e1; }
+  
+  .aims-chat-input-area {
+    display: flex;
+    padding: 12px;
+    background: #fff;
+    border-top: 1px solid #e2e8f0;
+    gap: 8px;
+  }
+  .aims-chat-input-area input {
+    flex: 1;
+    border: 1px solid #cbd5e1;
+    border-radius: 24px;
+    padding: 8px 14px;
+    font-size: 13.5px;
+    outline: none;
+  }
+  .aims-chat-input-area button {
+    background: #0f2b48;
+    color: #fff;
+    border: none;
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    cursor: pointer;
+  }
+</style>
+
+<div id="aims-chat-window">
+  <div class="aims-chat-header">
+    <div>
+      <h4>AIMS Virtual Assistant</h4>
+      <p>Visa & Travel Guidance</p>
+    </div>
+    <button class="aims-chat-close" onclick="toggleAimsChat()">&times;</button>
+  </div>
+  
+  <div class="aims-chat-messages" id="aims-chat-box">
+    <div class="aims-msg bot">
+      Hello! Welcome to <strong>AIMS Consultancy</strong>. How can I assist with your international journey today?
+    </div>
+    <div class="aims-quick-replies">
+      <button class="aims-chip" onclick="handleQuick('Study Visa')">🎓 Study Visa</button>
+      <button class="aims-chip" onclick="handleQuick('Tourist Visa')">✈️ Tourist Visa</button>
+      <button class="aims-chip" onclick="handleQuick('Passport Assistance')">🛂 Passport Help</button>
+      <button class="aims-chip" onclick="handleQuick('Book Consultation')">📅 Book Consultation</button>
+    </div>
+  </div>
+  
+  <div class="aims-chat-input-area">
+    <input type="text" id="aims-user-input" placeholder="Type a message..." onkeydown="if(event.key==='Enter') sendAimsMsg()">
+    <button onclick="sendAimsMsg()">➤</button>
+  </div>
+</div>
+
+<button id="aims-chat-btn" onclick="toggleAimsChat()">
+  💬 <span>Chat with Us</span>
+</button>
+
+<script>
+  function toggleAimsChat() {
+    const win = document.getElementById('aims-chat-window');
+    win.style.display = (win.style.display === 'flex') ? 'none' : 'flex';
+  }
+
+  const knowledgeBase = {
+    "study": "We assist with university admissions, SOPs, offer letters, fee transfers (GIC), and study permit processing for Canada, UK, Australia, USA, and Europe. Would you like to schedule an assessment?",
+    "tourist": "We provide end-to-end tourist & visitor visa documentation, cover letters, and appointment scheduling for Schengen, UK, USA, Canada, and UAE.",
+    "passport": "We handle New Passport applications, Renewals, Tatkal processing, and Lost/Damaged passport affidavit submissions with zero document errors.",
+    "ticket": "We offer competitive fares for domestic and international long-haul flights across all major airlines.",
+    "contact": "You can visit our office in Hoshiarpur, Punjab, or reach us directly via the consultation booking form on this page."
+  };
+
+  function sendAimsMsg() {
+    const input = document.getElementById('aims-user-input');
+    const text = input.value.trim();
+    if (!text) return;
+    
+    appendMessage(text, 'user');
+    input.value = '';
+    
+    setTimeout(() => {
+      respondBot(text.toLowerCase());
+    }, 450);
+  }
+
+  function handleQuick(service) {
+    appendMessage(service, 'user');
+    setTimeout(() => {
+      respondBot(service.toLowerCase());
+    }, 450);
+  }
+
+  function appendMessage(text, sender) {
+    const box = document.getElementById('aims-chat-box');
+    const msg = document.createElement('div');
+    msg.className = `aims-msg ${sender}`;
+    msg.innerHTML = text;
+    box.appendChild(msg);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function respondBot(query) {
+    let reply = "Thank you for reaching out! For specific inquiries, you can book a direct consultation with our experts in Hoshiarpur using the booking form above.";
+    
+    if (query.includes('study') || query.includes('student')) {
+      reply = knowledgeBase.study;
+    } else if (query.includes('tourist') || query.includes('visitor')) {
+      reply = knowledgeBase.tourist;
+    } else if (query.includes('passport') || query.includes('tatkal')) {
+      reply = knowledgeBase.passport;
+    } else if (query.includes('flight') || query.includes('ticket')) {
+      reply = knowledgeBase.ticket;
+    } else if (query.includes('book') || query.includes('appointment')) {
+      reply = "You can scroll to our **Visa Consultation** section or drop your contact details to get a direct callback.";
+    }
+    
+    appendMessage(reply, 'bot');
+  }
+</script>
+<!-- ================= END VIRTUAL AGENT WIDGET ================= -->
 </body>
 </html>
